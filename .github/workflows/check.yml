@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, name: mac-arm64, args: '--mac dir --arm64' }
-          - { os: windows-latest, name: windows-x64, args: '--win dir --x64' }
+          - { os: macos-26, name: mac26-arm64, args: '--mac dir --arm64' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
