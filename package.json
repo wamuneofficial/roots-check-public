@@ -1,0 +1,20 @@
+{
+  "name": "korni-pustoty",
+  "productName": "Roots of the Void",
+  "version": "0.3.0",
+  "description": "A pixel sandbox about growing a settlement",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:web": "node tests/web.js",
+    "test:app": "node tests/probe.js",
+    "build:mac": "electron-builder --mac dir --arm64 --publish never",
+    "build:win": "electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

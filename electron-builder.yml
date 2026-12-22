@@ -1,0 +1,35 @@
+appId: app.korni-pustoty.game
+productName: Roots of the Void
+directories:
+  output: dist
+  buildResources: desktop/build
+files:
+  - package.json
+  - game/**/*
+  - desktop/*.js
+asar: true
+electronLanguages: [ru, en-US]
+npmRebuild: false
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false
+mac:
+  identity: '-'
+  hardenedRuntime: false
+  icon: desktop/build/icon.icns
+  category: public.app-category.role-playing-games
+  target: [{ target: dir, arch: [arm64] }]
+  extendInfo:
+    CFBundleDevelopmentRegion: ru
+win:
+  icon: desktop/build/icon.ico
+  executableName: KorniPustoty
+  target: [{ target: dir, arch: [x64] }]
+linux:
+  icon: desktop/build/icon.png
+  executableName: korni-pustoty
+  target: [{ target: dir, arch: [x64] }]

@@ -1,0 +1,49 @@
+name: Сборка и проверка
+# Только вручную: Actions, выбрать эту проверку, Run workflow.
+# В закрытом репозитории минуты платные, поэтому там проверка идёт, только если отмечено «Платный прогон».
+on:
+  workflow_dispatch:
+    inputs:
+      paid:
+        description: Платный прогон в закрытом репозитории
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ !github.event.repository.private || inputs.paid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: mac-arm64, args: '--mac dir --arm64' }
+          - { os: windows-latest, name: windows-x64, args: '--win dir --x64' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: for f in game/js/*.js desktop/*.js; do node --check "$f"; done
+      - run: npm test
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Запуск готовой игры и перенос мира с другой системы
+        run: node tests/probe.js
+      - name: Подпись приложения для Mac
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict dist/mac-arm64/*.app
+      # Саму игру не выкладываем: из открытого репозитория её скачал бы любой. Наружу идут только отчёт и снимки.
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            probe-out/report.json
+            probe-out/*.png
+          retention-days: 3

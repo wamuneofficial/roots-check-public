@@ -1,0 +1,28 @@
+'use strict';
+// Движение: позы кота, плащ, станки, гибель врагов, прибой, дым
+module.exports = ({ t, boot, play, assert }) => {
+  t('движение: кот садится у огня, спит клубком, ест, плащ на бегу шире, груз виден', async b => {
+    const p = await boot(b); await play(p); const r = await p.evaluate(() => {
+      running = false; const o = {}, q = G.p, L = lvl(), step_ = (n, f) => { for (let k = 0; k < n; k++) { f && f(); G.clock += .05; drawFrame(.05); } }; G.ents = []; L.setB(L.i((q.x | 0) + 2, q.y | 0), B.campfire, 255); G.t = 36; o.was = [q.moving, q.dash, q.atkT, q.draw, q.crouch, q.fish, G.hitFlash, HV.t < HV.T, HPZ.idle].join(); q.moving = q.dash = q.atkT = q.draw = G.hitFlash = 0; HV.t = HV.T; /* мир стоит: начатый до остановки удар сам не кончится */ step_(20); o.stand = HPZ.k; step_(70); o.sit = HPZ.k; q.moving = 1; step_(1); o.up = HPZ.k; q.run = 1; step_(20); o.bl = Math.round(HPZ.bl); q.moving = 0; q.run = 0; q.curl = 1; step_(2); o.curl = HPZ.k; q.curl = 0; step_(2);
+      give('bread', 2, 1); q.hun = 40; useItem('bread'); o.eat = HPZ.a.k; give('water', 1, 1); q.thi = 30; useItem('water'); o.drink = HPZ.a.k; step_(40); o.done = HPZ.a; const lk = heroLook(q); o.w = [cloakSprite(lk, 'side', 9).width, cloakSprite(lk, 'side', 9, 2).width]; const cnt = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v).length; o.more = cnt(cloakSprite(lk, 'side', 9, 2)) > cnt(cloakSprite(lk, 'side', 9)) + 8; o.fill = [poseSprite(lk, 'side', 'sit', 0), poseSprite(lk, 'side', 'sleep', 0)].map(cnt); return o;
+    });
+    assert.deepEqual([r.stand, r.sit, r.up, r.bl, r.curl], ['', 'sit', '', 2, 'sleep'], [r.stand, r.sit, r.up, r.bl, r.curl].join() + ' до: ' + r.was); assert.deepEqual([r.eat, r.drink, r.done], ['eat', 'drink', null]); assert.deepEqual(r.w, [18, 30]); assert.ok(r.more); assert.ok(r.fill[0] > 200 && r.fill[1] > 200, r.fill.join()); assert.deepEqual(p.errs, []); return p;
+  });
+  t('движение: станки работают по делу, прибой, дым, гибель каждого врага рисуется', async b => {
+    const p = await boot(b); await play(p); const r = await p.evaluate(() => {
+      running = false; const o = { bad: [] }, q = G.p, L = lvl(); G.ents = []; const X = q.x | 0, Y = q.y | 0; L.setB(L.i(X + 2, Y), B.anvil, 255); L.setB(L.i(X - 2, Y), B.campfire, 255); G.clock = 5; drawFrame(.016); o.off = WKS.on.size; craftQ.push({ r: { st: 'anvil' }, t: 9, n: 1 }); G.clock = 6; workScan(6); o.on = [...WKS.on].map(i => BLK[L.blk[i]].id); craftQ.length = 0;
+      for (const id of Object.keys(WORKFX)) if (!BLK[B[id]]) o.bad.push(id); else { WKS.on.add(1); workDraw(cx2, BLK[B[id]], 1, 50, 50, X, Y, 3.3); }
+      for (const k in MOBS) { G.fx = []; const e = spawnMob(k, X + 3, Y + 1) || G.ents[G.ents.length - 1]; if (!e || e.t !== 'mob') { o.bad.push('нет ' + k); continue; } e.x = X + 3; e.y = Y + 1; drawFrame(.016); killEnt(e, 0); for (let n = 0; n < 12; n++) { G.clock += .1; for (const f of G.fx) f.t -= .1; G.fx = G.fx.filter(f => f.t > 0); drawFrame(.1); } G.ents = []; }
+      for (let y = -4; y < 5; y++) for (let x = 3; x < 9; x++) setG(L, L.i(X + x, Y + y), GD.FRESH); drawFrame(.016); const n = L.chunks ? [...L.chunks.values()].filter(c => c && c._fm).length : 0; o.foam = n; G.fx = []; for (let k = 0; k < 90; k++) { G.clock += .05; drawFrame(.05); } o.smoke = G.fx.filter(f => f.k === 'm').length; SET.few = true; G.fx = []; drawFrame(.016); SET.few = false; return o;
+    });
+    assert.deepEqual(r.bad, []); assert.equal(r.off, 0); assert.deepEqual(r.on, ['anvil']); assert.ok(r.foam > 0, 'пена'); assert.ok(r.smoke > 2, 'дым ' + r.smoke); assert.deepEqual(p.errs, []); return p;
+  });
+  t('движение: ночью жители спят, рабочий у станка лицом к делу, кнопки касания крупные и не накрывают друг друга', async b => {
+    const p = await boot(b, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); await play(p); const r = await p.evaluate(() => {
+      running = false; const o = {}, L = G.lv[0], q = G.p, s = L.sets[0]; ensureNpcs(s.id); const n = Object.values(G.npc).find(m => m.set === s.id && !m.dead && m.role !== 'guard'), e = { t: 'npc', npc: n.id, x: n.hx, y: n.hy, id: 9e6 }; G.t = 50; G.clock = 10; o.night = dozing(e); G.t = 60; G.clock = 20; o.day = dozing(e); e.x = n.hx + 3; G.t = 50; G.clock = 30; o.away = dozing(e);
+      const X = q.x | 0, Y = q.y | 0, w = { t: 'npc', npc: n.id, wk: [1, { at: L.i(X - 1, Y) }], x: X + .5, y: Y + .5 }; WKS.on.add(w.wk[1].at); const a = workPose(w, { m: 0 }, 1); o.pose = [a[0], a[1]]; WKS.on.clear(); o.idle = workPose(w, { m: 0 }, 1);
+      document.body.classList.add('touch'); const R = [...document.querySelectorAll('#touch button,.goals button')].map(b => [b.textContent, b.getBoundingClientRect(), b.closest('#touch')]).filter(b => b[1].width); o.small = R.filter(b => b[1].width < 40 || b[1].height < 40).map(b => b[0]); o.over = []; for (let i = 0; i < R.length; i++) for (let k = 0; k < i; k++) { const [, A, c] = R[i], [, B_, d] = R[k]; const hit = c && d ? Math.hypot(A.x + A.width / 2 - B_.x - B_.width / 2, A.y + A.height / 2 - B_.y - B_.height / 2) < (A.width + B_.width) / 2 - 1 : A.x < B_.right && B_.x < A.right && A.y < B_.bottom && B_.y < A.bottom; if (hit) o.over.push(R[i][0] + '/' + R[k][0]); } o.n = R.length; return o;
+    });
+    assert.deepEqual([r.night, r.day, r.away], [true, false, false]); assert.deepEqual(r.pose, ['side', true]); assert.equal(r.idle, null); assert.deepEqual(r.small, []); assert.deepEqual(r.over, []); assert.ok(r.n >= 9, 'кнопок ' + r.n); assert.deepEqual(p.errs, []); return p;
+  });
+};
