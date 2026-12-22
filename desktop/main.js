@@ -58,5 +58,6 @@ app.on('window-all-closed', () => { if (!MAC || PROBE) app.quit(); });
 app.whenReady().then(async () => {
   protocol.handle('korni', serve); session.defaultSession.setPermissionRequestHandler((w, p, cb) => cb(p === 'clipboard-sanitized-write' || p === 'fullscreen' || p === 'pointerLock'));
   const data = app.getPath('userData'); store = await new Store({ conf: path.join(data, 'papka.json'), def: PROBE ? path.join(PROBE, 'worlds') : path.join(data, 'Миры'), reserve: path.join(data, 'Запасное место') }).init();
+  if (MAC && !app.isPackaged) app.dock.setIcon(path.join(__dirname, 'build', 'icon.png')); // без упаковки значок в Dock сам не появится
   menu(); open(); app.on('activate', () => { if (!win) open(); }); if (PROBE) require('./probe.js')({ app, win, store, dir: PROBE, world: arg('world') });
 }).catch(e => { console.error(e); dialog.showErrorBox(tr('Корни пустоты'), tr('Игра не запустилась: ') + tr(e.message)); app.exit(1); });
